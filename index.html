@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id" data-tema="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>WEALTHIQ – Personal Wealth Management</title>
+  <meta name="description" content="Pantau seluruh tabungan, deposito, emas, saham, kripto, dan valas dalam satu dashboard.">
+  <meta name="theme-color" content="#0B1A2E">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="WEALTHIQ">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./ikon/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./ikon/apple-touch-icon.png">
+  <script>
+    /* Terapkan tema sebelum halaman tergambar agar tidak berkedip */
+    (function () { try { var t = localStorage.getItem('wiq_tema') || 'dark'; if (t === 'system') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; document.documentElement.setAttribute('data-tema', t); if (localStorage.getItem('wiq_samar') === '1') document.documentElement.classList.add('samar-awal'); } catch (e) { } })();
+  </script>
+  <link rel="stylesheet" href="./css/style.css?v=1.0.0">
+</head>
+<body>
+  <div id="bilah-muat"></div>
+
+  <!-- Layar masuk -->
+  <section id="layar-masuk" class="masuk" hidden>
+    <div class="masuk-kartu">
+      <div class="logo-kotak"><svg class="i l" aria-hidden="true"><use href="#i-bank"/></svg></div>
+      <h1>WEALTHIQ</h1>
+      <p class="sub">Personal Wealth Management System</p>
+      <div id="g-wadah">
+        <div id="g-tombol"></div>
+        <div class="pemisah">atau</div>
+      </div>
+      <button class="btn" id="btn-darurat-buka" style="width:100%">Masuk dengan akses darurat</button>
+      <form id="form-darurat" hidden autocomplete="on">
+        <div><label class="lbl" for="du">Nama pengguna</label><input class="inp" id="du" name="username" autocomplete="username" value="darurat" required></div>
+        <div><label class="lbl" for="dp">Kata sandi</label><input class="inp" id="dp" name="password" type="password" autocomplete="current-password" required></div>
+        <button class="btn utama" type="submit" id="btn-darurat">Masuk</button>
+      </form>
+      <div id="pesan-masuk" class="pesan-masuk" hidden></div>
+      <p class="catatan">Akses terbatas hanya untuk akun yang terdaftar.</p>
+    </div>
+  </section>
+
+  <!-- Aplikasi -->
+  <div id="shell" class="shell" hidden>
+    <aside class="sisi" id="sisi" aria-label="Navigasi utama">
+      <a class="merek" href="#/dashboard">
+        <span class="logo-kotak"><svg class="i" aria-hidden="true"><use href="#i-bank"/></svg></span>
+        <div><b>WEALTHIQ</b><small>Personal Wealth</small></div>
+      </a>
+      <nav class="nav" id="nav"></nav>
+      <div class="sisi-kaki">
+        <button class="btn hantu" id="btn-pasang" hidden style="justify-content:flex-start"><svg class="i" aria-hidden="true"><use href="#i-install"/></svg><span>Pasang aplikasi</span></button>
+        <div class="kartu-klien" id="kartu-klien"></div>
+      </div>
+    </aside>
+    <div class="badan">
+      <header class="atas">
+        <button class="tombol-ikon" id="btn-menu-hp" aria-label="Buka menu" style="display:none"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
+        <span class="merek-hp">WEALTHIQ</span>
+        <button class="cari-pemicu" id="btn-cari" aria-label="Cari (Ctrl+K)"><svg class="i s" aria-hidden="true"><use href="#i-search"/></svg><span>Cari aset, platform, menu…</span><kbd>Ctrl K</kbd></button>
+        <div class="spasi"></div>
+        <button class="tombol-ikon" id="btn-samar" aria-label="Sembunyikan nominal" title="Sembunyikan / tampilkan nominal"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button>
+        <div style="position:relative">
+          <button class="tombol-ikon" id="btn-notif" aria-label="Pemberitahuan"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span class="titik" id="titik-notif" hidden></span></button>
+        </div>
+        <button class="tombol-ikon sembunyi-hp" id="btn-tema" aria-label="Ganti tema"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button>
+        <div style="position:relative">
+          <button class="profil" id="btn-profil" aria-label="Menu akun"><span class="avatar" id="avatar">?</span><div><b id="nama-profil">—</b><small id="peran-profil">—</small></div><svg class="i s sembunyi-hp" aria-hidden="true"><use href="#i-down"/></svg></button>
+        </div>
+      </header>
+      <main id="isi" tabindex="-1"></main>
+    </div>
+    <nav class="bawah" id="bawah" aria-label="Navigasi bawah"></nav>
+    <button class="fab" id="fab" aria-label="Tambah transaksi"><svg class="i l" aria-hidden="true"><use href="#i-plus"/></svg></button>
+  </div>
+
+  <div id="toast-wadah" aria-live="polite"></div>
+
+  <script src="./js/config.js?v=1.0.0"></script>
+  <script src="./js/ikon.js?v=1.0.0"></script>
+  <script src="./js/inti.js?v=1.0.0"></script>
+  <script src="./js/grafik.js?v=1.0.0"></script>
+  <script src="./js/router.js?v=1.0.0"></script>
+  <script src="./js/ekspor.js?v=1.0.0" defer></script>
+  <script src="./js/hal-utama.js?v=1.0.0" defer></script>
+  <script src="./js/hal-aktivitas.js?v=1.0.0" defer></script>
+  <script src="./js/hal-pengaturan.js?v=1.0.0" defer></script>
+  <script src="./js/app.js?v=1.0.0" defer></script>
+</body>
+</html>
