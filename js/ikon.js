@@ -72,9 +72,21 @@
     sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
     flow: '<path d="M4 7h11M4 7l3-3M4 7l3 3M20 17H9M20 17l-3-3M20 17l-3 3"/>',
     target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
-    install: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 7v7m0 0-3-3m3 3 3-3"/>'
+    install: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 7v7m0 0-3-3m3 3 3-3"/>',
+    home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'
   };
   var s = '<svg xmlns="http://www.w3.org/2000/svg" style="display:none">' + Object.keys(P).map(function (k) { return '<symbol id="i-' + k + '" viewBox="0 0 24 24">' + P[k] + '</symbol>'; }).join('') + '</svg>';
   var d = document.createElement('div'); d.innerHTML = s; document.body.insertBefore(d.firstChild, document.body.firstChild);
+  /* Logo WEALTHIQ (berwarna). Sprite terpisah: lebar 0 (bukan display:none) agar gradien tetap terbaca di semua browser. */
+  var logo = '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false"><defs>' +
+    '<linearGradient id="wiq-biru" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1B58C8"/><stop offset="1" stop-color="#46A6FF"/></linearGradient>' +
+    '<linearGradient id="wiq-emas" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#C58E12"/><stop offset="1" stop-color="#FFDC7A"/></linearGradient></defs>' +
+    '<symbol id="logo-wiq" viewBox="0 0 64 64">' +
+    '<rect x="8" y="40" width="9" height="14" rx="2.2" fill="url(#wiq-biru)"/><rect x="20" y="33" width="9" height="21" rx="2.2" fill="url(#wiq-biru)"/>' +
+    '<rect x="32" y="26" width="9" height="28" rx="2.2" fill="url(#wiq-biru)"/><rect x="44" y="19" width="9" height="35" rx="2.2" fill="url(#wiq-biru)"/>' +
+    '<path d="M5 41C19 41 33 31 49 14" fill="none" stroke="url(#wiq-emas)" stroke-width="4.6" stroke-linecap="round"/>' +
+    '<path d="M41 9.5 57 7.5 54.8 23.2Z" fill="url(#wiq-emas)" stroke="url(#wiq-emas)" stroke-width="1.6" stroke-linejoin="round"/></symbol></svg>';
+  var l = document.createElement('div'); l.innerHTML = logo; document.body.insertBefore(l.firstChild, document.body.firstChild);
 })();
 function ik(nama, kelas) { return '<svg class="i ' + (kelas || '') + '" aria-hidden="true"><use href="#i-' + nama + '"/></svg>'; }

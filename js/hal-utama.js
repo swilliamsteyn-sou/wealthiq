@@ -14,6 +14,17 @@ function segPeriode(aktif, aksi) { return '<div class="seg" role="group" aria-la
 function judulKepala(judul, sub, aksi) { return '<div class="kepala"><div><h1>' + judul + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (aksi ? '<div class="aksi">' + aksi + '</div>' : '') + '</div>'; }
 
 /* ================= DASHBOARD ================= */
+var _idSpark = 0;
+/* Sparkline berisi area (kartu Net Worth di HP) */
+function sparkArea(arr, warna) {
+  if (!arr || arr.length < 2) return '';
+  var w = 300, h = 72, mn = Math.min.apply(null, arr), mx = Math.max.apply(null, arr), rg = mx - mn || 1, id = 'sa' + (++_idSpark);
+  var garis = arr.map(function (v, i) { return (i ? 'L' : 'M') + (i / (arr.length - 1) * w).toFixed(1) + ' ' + (h - 6 - (v - mn) / rg * (h - 18)).toFixed(1); }).join(' ');
+  return '<svg class="kh-spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:' + warna + ';stop-opacity:.32"/><stop offset="1" style="stop-color:' + warna + ';stop-opacity:0"/></linearGradient></defs>' +
+    '<path d="' + garis + ' L' + w + ' ' + h + ' L0 ' + h + 'Z" fill="url(#' + id + ')"/><path d="' + garis + '" fill="none" style="stroke:' + warna + '" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+}
+function ubin(warna, ikon, label, nilai, sub) { return '<div class="ubin ubin-' + warna + '"><div class="ubin-kepala"><span class="ubin-ik">' + ik(ikon) + '</span><span>' + label + '</span></div><div class="ubin-nilai n fit">' + nilai + '</div><div class="ubin-sub">' + sub + '</div></div>'; }
+
 Router.daftar('dashboard', {
   judul: 'Dashboard', kerangka: 'dashboard',
   muat: function () { return [['dash.data', {}]]; },
@@ -21,30 +32,58 @@ Router.daftar('dashboard', {
     var S = st('dashboard', { p: '1Y' });
     return Q('dash.data', {}).then(function (d) {
       if (ctx.basi()) return;
+      var HP = Layar.hp();
       var r = d.ringkasan, me = Sesi.me || {}, set = (Sesi.boot && Sesi.boot.set) || {};
       var nama = me.peran === 'owner' && set.NAMA_PEMILIK && (set.NAMA_PEMILIK !== 'Owner' || me.darurat) ? set.NAMA_PEMILIK : (me.nama || 'Owner');
       var h = judulKepala(sapaan() + ', ' + esc(nama.split(' ')[0]), esc(F.tglPanjang()) + ' &nbsp;•&nbsp; <span class="sinkron">Harga ' + esc(F.relatif(d.hargaTerakhir)) + '</span>',
         '<button class="btn" data-aksi="harga">' + ik('refresh', 's') + ' Perbarui harga</button><a class="btn" href="#/laporan">' + ik('download', 's') + ' Laporan</a><button class="btn utama tetap" data-aksi="tambah">' + ik('plus', 's') + ' Transaksi</button>');
+      ctx.aksi.tambah = function () { FormTrx.buka(); };
+      ctx.aksi.harga = function (b) { perbaruiHarga(b); };
       if (!d.jumlahPosisi) {
         ctx.el.innerHTML = h + '<div class="kartu">' + kosong('wallet', 'Belum ada aset tercatat', 'Mulai dengan mencatat saldo atau pembelian pertama Anda. Platform dan instrumen umum sudah disiapkan.', '<button class="btn utama" data-aksi="tambah">' + ik('plus', 's') + ' Catat transaksi pertama</button>' + (Sesi.owner() ? ' <a class="btn" href="#/pengaturan?tab=impor">' + ik('upload', 's') + ' Impor dari spreadsheet / CSV</a>' : '')) + '</div>';
-        ctx.aksi.tambah = function () { FormTrx.buka(); };
         return;
       }
       var p7 = d.perubahan7, p30 = d.perubahan30;
-      h += '<div class="grid g4 mb">' +
-        '<div class="kartu kpi"><div class="kpi-atas">Nilai Investasi<span class="kpi-ik">' + ik('bars') + '</span></div><div class="kpi-nilai n">' + F.rp(r.investasi) + '</div><div class="kpi-sub">' + (p7.ada ? pil(p7.pct) + ' 7 hari' : 'Saham, emas, kripto & lainnya') + '</div></div>' +
-        '<div class="kartu kpi"><div class="kpi-atas">Total Untung/Rugi<span class="kpi-ik">' + ik(r.totalReturn >= 0 ? 'trend' : 'trend-down') + '</span></div><div class="kpi-nilai n ' + kelasTanda(r.totalReturn) + '">' + F.rp(r.totalReturn, true) + '</div><div class="kpi-sub"><span class="' + kelasTanda(r.totalReturnPct) + '">' + F.pct(r.totalReturnPct, true) + '</span> dari modal aktif</div></div>' +
-        '<div class="kartu kpi"><div class="kpi-atas">Kas & Deposito<span class="kpi-ik emas">' + ik('wallet') + '</span></div><div class="kpi-nilai n">' + F.rp(r.kas + r.deposito) + '</div><div class="kpi-sub"><span class="n">Deposito ' + F.rpR(r.deposito) + '</span></div></div>' +
-        '<div class="kartu kpi utama-kpi"><div class="kpi-atas">Net Worth<span class="kpi-ik">' + ik('shield') + '</span></div><div class="kpi-nilai n">' + F.rp(r.netWorth) + '</div><div class="kpi-sub">' + (p30.ada ? '<span class="n ' + kelasTanda(p30.nilai) + '">' + F.rp(p30.nilai, true) + '</span> 30 hari' : 'Pendapatan bulan ini <span class="n">' + F.rpR(d.pendapatanBulanIni) + '</span>') + '</div></div></div>';
-      if (r.tanpaHarga) h += '<div class="kotak-info peringatan mb">' + ik('alert', 's') + '<p>' + r.tanpaHarga + ' posisi belum punya harga pasar, sementara dinilai dengan harga rata-rata. <a class="tautan" href="#/pasar">Lihat di Pasar</a></p></div>';
-      h += '<div class="grid g84 mb"><div class="kartu"><div class="kartu-kepala"><div><h2>Performa Portofolio</h2><p>Perkembangan net worth & modal</p></div>' + segPeriode(S.p, 'periode') + '</div><div id="g-perf"></div><div class="legenda-baris" style="margin-top:10px"><span><i style="background:var(--hijau)"></i>Net worth</span><span><i style="background:var(--emas)"></i>Modal</span></div></div>' +
-        '<div class="kartu"><div class="kartu-kepala"><div><h2>Alokasi Aset</h2><p>Berdasarkan jenis</p></div><div class="seg"><button data-aksi="alok" data-v="kat" class="' + (S.alok !== 'plt' ? 'aktif' : '') + '">Jenis</button><button data-aksi="alok" data-v="plt" class="' + (S.alok === 'plt' ? 'aktif' : '') + '">Platform</button></div></div><div class="donat-wadah"><div id="g-alok"></div><div class="legenda" id="leg-alok"></div></div></div></div>';
-      h += '<div class="kartu mb"><div class="kartu-kepala"><div><h2>' + ik('candle', 's') + ' Market Watch</h2></div><a class="tautan" href="#/pasar">Lihat semua</a></div>' +
+      /* ----- blok yang dipakai desktop & HP ----- */
+      var peringatan = r.tanpaHarga ? '<div class="kotak-info peringatan' + (HP ? '' : ' mb') + '">' + ik('alert', 's') + '<p>' + r.tanpaHarga + ' posisi belum punya harga pasar, sementara dinilai dengan harga rata-rata. <a class="tautan" href="#/pasar">Lihat di Pasar</a></p></div>' : '';
+      var blokPasar = '<div class="kartu' + (HP ? '' : ' mb') + '"><div class="kartu-kepala"><div><h2>' + ik('candle', 's') + ' Market Watch</h2></div><a class="tautan" href="#/pasar">Lihat semua</a></div>' +
         (d.pasar.length ? '<div class="strip">' + d.pasar.map(function (m) { return '<div class="mini" title="' + esc(m.nama) + '"><b>' + esc(m.kode) + '</b><span class="' + kelasTanda(m.pct) + '" style="font-size:12px;font-weight:600;text-align:right">' + F.pct(m.pct, true) + '</span><span class="h">' + F.uang(m.harga, m.mu) + '</span><span class="sp">' + G.spark(m.spark, null, 170, 30) + '</span></div>'; }).join('') + '</div>' : '<p class="redup" style="margin:0">Tambahkan instrumen ke <a class="tautan" href="#/watchlist">Watchlist</a> untuk memantaunya di sini.</p>') + '</div>';
-      h += '<div class="grid g3">' +
-        '<div class="kartu"><div class="kartu-kepala"><h2>Transaksi Terbaru</h2><a class="tautan" href="#/transaksi">Lihat semua</a></div><div class="daftar">' + (d.trxTerbaru.length ? d.trxTerbaru.map(function (t) { var masuk = t.jenis === 'Beli' || t.jenis === 'Setor'; return '<div class="baris">' + ikKat(t.kategori) + '<div style="min-width:0"><div class="judul-baris">' + esc(t.platform) + ' · ' + esc(t.kode || t.instrumen) + '</div><div class="sub-baris">' + esc(t.jenis.replace('_', ' ')) + ' ' + F.qty(t.jumlah, t.jenis === 'Bunga' || t.jenis === 'Dividen' ? '' : t.satuan) + ' · ' + F.tgl(t.tanggal) + '</div></div><div class="nilai-baris n ' + (masuk ? 'neg' : 'pos') + '">' + (masuk ? '−' : '+') + F.rp(t.total).replace('Rp ', 'Rp ') + '</div></div>'; }).join('') : '<p class="redup">Belum ada transaksi.</p>') + '</div></div>' +
-        '<div class="kartu"><div class="kartu-kepala"><h2>Kepemilikan Teratas</h2><a class="tautan" href="#/portofolio">Lihat semua</a></div>' + d.teratas.map(function (t) { return '<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:10px"><span class="judul-baris">' + esc(t.instrumen) + '</span><span class="redup num">' + F.pct(t.bobot, false, 1) + '</span></div><div style="display:flex;justify-content:space-between;gap:10px;font-size:12.5px" class="redup"><span>' + esc(t.platform) + '</span><span class="n">' + F.rp(t.nilai) + '</span></div><div class="batang-bobot"><i style="width:' + Math.min(100, t.bobot) + '%;background:' + t.warna + '"></i></div></div>'; }).join('') + '</div>' +
-        '<div class="kartu"><div class="kartu-kepala"><h2>Jatuh Tempo Terdekat</h2><a class="tautan" href="#/laporan?jenis=deposito">Jadwal</a></div><div class="daftar">' + (d.jatuhTempo.length ? d.jatuhTempo.map(function (j) { return '<div class="baris"><span class="ik-bulat" style="color:var(--emas);background:var(--emas-bg)">' + ik('bank') + '</span><div style="min-width:0"><div class="judul-baris">' + esc(j.platform) + '</div><div class="sub-baris n">' + esc(j.instrumen) + ' · ' + F.rpR(j.pokok) + '</div></div><span class="bdg ' + (j.sisaHari <= 7 ? 'oranye' : 'emas') + '">' + (j.sisaHari === 0 ? 'Hari ini' : j.sisaHari + ' hari') + '</span></div>'; }).join('') : '<p class="redup">Tidak ada deposito jatuh tempo dalam 45 hari.</p>') + '</div></div></div>';
+      var blokTerbaru = '<div class="kartu"><div class="kartu-kepala"><h2>Transaksi Terbaru</h2><a class="tautan" href="#/transaksi">Lihat semua</a></div><div class="daftar">' + (d.trxTerbaru.length ? d.trxTerbaru.map(function (t) { var masuk = t.jenis === 'Beli' || t.jenis === 'Setor'; return '<div class="baris">' + ikKat(t.kategori) + '<div style="min-width:0"><div class="judul-baris">' + esc(t.platform) + ' · ' + esc(t.kode || t.instrumen) + '</div><div class="sub-baris">' + esc(t.jenis.replace('_', ' ')) + ' ' + F.qty(t.jumlah, t.jenis === 'Bunga' || t.jenis === 'Dividen' ? '' : t.satuan) + ' · ' + F.tgl(t.tanggal) + '</div></div><div class="nilai-baris n ' + (masuk ? 'neg' : 'pos') + '">' + (masuk ? '−' : '+') + F.rp(t.total) + '</div></div>'; }).join('') : '<p class="redup">Belum ada transaksi.</p>') + '</div></div>';
+      var blokTeratas = '<div class="kartu"><div class="kartu-kepala"><h2>Kepemilikan Teratas</h2><a class="tautan" href="#/portofolio">Lihat semua</a></div>' + d.teratas.map(function (t) { return '<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:10px"><span class="judul-baris">' + esc(t.instrumen) + '</span><span class="redup num">' + F.pct(t.bobot, false, 1) + '</span></div><div style="display:flex;justify-content:space-between;gap:10px;font-size:12.5px" class="redup"><span>' + esc(t.platform) + '</span><span class="n">' + F.rp(t.nilai) + '</span></div><div class="batang-bobot"><i style="width:' + Math.min(100, t.bobot) + '%;background:' + t.warna + '"></i></div></div>'; }).join('') + '</div>';
+      var blokJT = '<div class="kartu"><div class="kartu-kepala"><h2>Jatuh Tempo Terdekat</h2><a class="tautan" href="#/laporan?jenis=deposito">Jadwal</a></div><div class="daftar">' + (d.jatuhTempo.length ? d.jatuhTempo.map(function (j) { return '<div class="baris"><span class="ik-bulat" style="color:var(--emas);background:var(--emas-bg)">' + ik('bank') + '</span><div style="min-width:0"><div class="judul-baris">' + esc(j.platform) + '</div><div class="sub-baris n">' + esc(j.instrumen) + ' · ' + F.rpR(j.pokok) + '</div></div><span class="bdg ' + (j.sisaHari <= 7 ? 'oranye' : 'emas') + '">' + (j.sisaHari === 0 ? 'Hari ini' : j.sisaHari + ' hari') + '</span></div>'; }).join('') : '<p class="redup">Tidak ada deposito jatuh tempo dalam 45 hari.</p>') + '</div></div>';
+      var blokAlok = '<div class="kartu"><div class="kartu-kepala"><div><h2>Alokasi Aset</h2><p>Berdasarkan ' + (S.alok === 'plt' ? 'platform' : 'jenis') + '</p></div><div class="seg"><button data-aksi="alok" data-v="kat" class="' + (S.alok !== 'plt' ? 'aktif' : '') + '">Jenis</button><button data-aksi="alok" data-v="plt" class="' + (S.alok === 'plt' ? 'aktif' : '') + '">Platform</button></div></div><div class="donat-wadah"><div id="g-alok"></div><div class="legenda" id="leg-alok"></div></div></div>';
+      var blokPerf = '<div class="kartu"><div class="kartu-kepala"><div><h2>Performa Portofolio</h2><p>Perkembangan net worth & modal</p></div>' + segPeriode(S.p, 'periode') + '</div><div id="g-perf"></div><div class="legenda-baris" style="margin-top:10px"><span><i style="background:var(--hijau)"></i>Net worth</span><span><i style="background:var(--emas)"></i>Modal</span></div></div>';
+
+      if (!HP) {
+        h += '<div class="grid g4 mb">' +
+          '<div class="kartu kpi"><div class="kpi-atas">Nilai Investasi<span class="kpi-ik">' + ik('bars') + '</span></div><div class="kpi-nilai n">' + F.rp(r.investasi) + '</div><div class="kpi-sub">' + (p7.ada ? pil(p7.pct) + ' 7 hari' : 'Saham, emas, kripto & lainnya') + '</div></div>' +
+          '<div class="kartu kpi"><div class="kpi-atas">Total Untung/Rugi<span class="kpi-ik">' + ik(r.totalReturn >= 0 ? 'trend' : 'trend-down') + '</span></div><div class="kpi-nilai n ' + kelasTanda(r.totalReturn) + '">' + F.rp(r.totalReturn, true) + '</div><div class="kpi-sub"><span class="' + kelasTanda(r.totalReturnPct) + '">' + F.pct(r.totalReturnPct, true) + '</span> dari modal aktif</div></div>' +
+          '<div class="kartu kpi"><div class="kpi-atas">Kas & Deposito<span class="kpi-ik emas">' + ik('wallet') + '</span></div><div class="kpi-nilai n">' + F.rp(r.kas + r.deposito) + '</div><div class="kpi-sub"><span class="n">Deposito ' + F.rpR(r.deposito) + '</span></div></div>' +
+          '<div class="kartu kpi utama-kpi"><div class="kpi-atas">Net Worth<span class="kpi-ik">' + ik('shield') + '</span></div><div class="kpi-nilai n">' + F.rp(r.netWorth) + '</div><div class="kpi-sub">' + (p30.ada ? '<span class="n ' + kelasTanda(p30.nilai) + '">' + F.rp(p30.nilai, true) + '</span> 30 hari' : 'Pendapatan bulan ini <span class="n">' + F.rpR(d.pendapatanBulanIni) + '</span>') + '</div></div></div>';
+        h += peringatan;
+        h += '<div class="grid g84 mb">' + blokPerf.replace('<div class="kartu">', '<div class="kartu">') + blokAlok + '</div>';
+        h += blokPasar + '<div class="grid g3">' + blokTerbaru + blokTeratas + blokJT + '</div>';
+      } else {
+        /* ----- HP: sapaan + kartu Net Worth + ubin ringkas + aksi cepat + kartu ----- */
+        ctx.el.classList.add('dash-hp');
+        var naik = !p30.ada || p30.pct >= 0, seri30 = potongSeri(d.seri.map(function (x) { return [x[0], x[1]]; }), '1M').map(function (x) { return x[1]; });
+        var mata = ik(document.body.classList.contains('samar') ? 'eye-off' : 'eye');
+        h = '<div class="hero-hp"><div class="sapa"><div><small>' + sapaan() + ',</small><b>' + esc(nama.split(' ')[0]) + ' 👋</b></div><button class="avatar" data-aksi="akun" aria-label="Menu akun">' + esc(inisial(nama)) + '</button></div>' +
+          '<div class="kartu-hero"><div class="kh-atas"><span>Total Kekayaan Bersih</span><button class="tombol-ikon js-mata" data-aksi="mata" aria-label="Sembunyikan atau tampilkan nominal">' + mata + '</button></div>' +
+          '<div class="kh-nilai n fit">' + F.rp(r.netWorth) + '</div>' +
+          '<div class="kh-sub">' + (p30.ada ? pil(p30.pct) + '<span>30 hari</span><span class="n ' + kelasTanda(p30.nilai) + '">' + F.rp(p30.nilai, true) + '</span>' : '<span>Pendapatan bulan ini <b class="n">' + F.rpR(d.pendapatanBulanIni) + '</b></span>') + '</div>' +
+          sparkArea(seri30, naik ? 'var(--hijau)' : 'var(--merah)') + '</div></div>' +
+          '<div class="blok-hp">' +
+          '<div class="ubin-grid" style="margin-top:0">' +
+            ubin('biru', 'bars', 'Investasi', F.rp(r.investasi), p7.ada ? pil(p7.pct) + '7 hari' : 'Saham, emas, kripto') +
+            ubin(r.totalReturn >= 0 ? 'hijau' : 'merah', r.totalReturn >= 0 ? 'trend' : 'trend-down', 'Untung/Rugi', F.rp(r.totalReturn, true), '<span class="' + kelasTanda(r.totalReturnPct) + '">' + F.pct(r.totalReturnPct, true) + '</span> dari modal') +
+            ubin('emas', 'wallet', 'Kas & Deposito', F.rp(r.kas + r.deposito), 'Deposito <span class="n">' + F.rpR(r.deposito) + '</span>') +
+            ubin('hijau', 'piggy', 'Bunga & Dividen', F.rp(d.pendapatanBulanIni), 'Bulan ini') +
+          '</div>' +
+          '<div class="aksi-cepat"><button data-aksi="tambah"><span class="bulat">' + ik('plus') + '</span>Transaksi</button><button data-aksi="harga"><span class="bulat">' + ik('refresh') + '</span>Harga</button><a href="#/laporan"><span class="bulat">' + ik('file') + '</span>Laporan</a><a href="#/pasar"><span class="bulat">' + ik('candle') + '</span>Pasar</a></div>' +
+          '<p class="redup" style="margin:-6px 0 0;text-align:center;font-size:12px">Harga diperbarui ' + esc(F.relatif(d.hargaTerakhir)) + '</p>' +
+          peringatan + blokAlok + blokPerf + blokPasar + blokTerbaru + blokTeratas + blokJT + '</div>';
+      }
       ctx.el.innerHTML = h;
       var gambarPerf = function () {
         var nilai = potongSeri(d.seri.map(function (x) { return [x[0], x[1]]; }), S.p);
@@ -52,7 +91,7 @@ Router.daftar('dashboard', {
         d.seriModal.forEach(function (x) { if (x[0] < mulai) akhir = x[1]; else modal.push(x); });
         if (akhir !== null) modal.unshift([mulai, akhir]);
         if (modal.length) modal.push([hariIni(), modal[modal.length - 1][1]]);
-        G.area($('#g-perf', ctx.el), [{ nama: 'Net worth', data: nilai, warna: 'var(--hijau)' }, { nama: 'Modal', data: modal, warna: 'var(--emas)', isi: false, putus: true, tebal: 1.6 }], { tinggi: 280, label: 'Performa portofolio' });
+        G.area($('#g-perf', ctx.el), [{ nama: 'Net worth', data: nilai, warna: 'var(--hijau)' }, { nama: 'Modal', data: modal, warna: 'var(--emas)', isi: false, putus: true, tebal: 1.6 }], { tinggi: HP ? 200 : 280, kiri: HP ? 52 : 64, label: 'Performa portofolio' });
       };
       var gambarAlok = function () {
         var src = S.alok === 'plt' ? d.perPlatform : d.alokasi;
@@ -62,8 +101,8 @@ Router.daftar('dashboard', {
       ctx.nanti(gambarPerf); ctx.nanti(gambarAlok);
       ctx.aksi.periode = function (b) { S.p = b.dataset.p; $$('[data-aksi=periode]', ctx.el).forEach(function (x) { x.classList.toggle('aktif', x === b); }); gambarPerf(); };
       ctx.aksi.alok = function (b) { S.alok = b.dataset.v; $$('[data-aksi=alok]', ctx.el).forEach(function (x) { x.classList.toggle('aktif', x === b); }); gambarAlok(); };
-      ctx.aksi.tambah = function () { FormTrx.buka(); };
-      ctx.aksi.harga = function (b) { perbaruiHarga(b); };
+      ctx.aksi.akun = function () { Lembar.buka(); };
+      ctx.aksi.mata = function () { aturSamar(!document.body.classList.contains('samar')); };
     });
   }
 });

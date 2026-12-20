@@ -35,6 +35,7 @@ var Router = {
     return jalan.then(function () {
       clearTimeout(tSkel); if (ctx.basi()) return;
       wadah.replaceChildren(el); wadah.classList.remove('meredup');
+      Layar.siapkan(el);
       if (!o.diam) el.classList.add('masuk-anim');
       if (ganti && !o.diam) window.scrollTo(0, 0); else window.scrollTo(0, gulir);
       ctx.nantiFn.forEach(function (fn) { try { fn(); } catch (e) { console.error(e); } });

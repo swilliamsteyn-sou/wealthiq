@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>WEALTHIQ – Personal Wealth Management</title>
-  <meta name="description" content="Pantau seluruh tabungan, deposito, emas, saham, kripto, dan valas dalam satu dashboard.">
-  <meta name="theme-color" content="#0B1A2E">
+  <title>WEALTHIQ – Personal Finance Manager</title>
+  <meta name="description" content="Catat, kelola, dan pantau tabungan, deposito, emas, saham, kripto, dan valas dalam satu dashboard.">
+  <meta name="theme-color" content="#0B2A5B">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="WEALTHIQ">
   <link rel="manifest" href="./manifest.json">
@@ -16,17 +17,49 @@
     /* Terapkan tema sebelum halaman tergambar agar tidak berkedip */
     (function () { try { var t = localStorage.getItem('wiq_tema') || 'dark'; if (t === 'system') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; document.documentElement.setAttribute('data-tema', t); if (localStorage.getItem('wiq_samar') === '1') document.documentElement.classList.add('samar-awal'); } catch (e) { } })();
   </script>
-  <link rel="stylesheet" href="./css/style.css?v=1.0.0">
+  <link rel="stylesheet" href="./css/style.css?v=1.1.0">
+  <link rel="stylesheet" href="./css/hp.css?v=1.1.0" media="(max-width: 767px)">
 </head>
 <body>
   <div id="bilah-muat"></div>
 
   <!-- Layar masuk -->
   <section id="layar-masuk" class="masuk" hidden>
+    <div class="masuk-latar" aria-hidden="true">
+      <svg viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <defs>
+          <linearGradient id="ls-langit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050F28"/><stop offset=".28" stop-color="#0C2A62"/><stop offset=".42" stop-color="#1D5BA8"/><stop offset=".49" stop-color="#F29A4B"/><stop offset=".515" stop-color="#FFD28C"/></linearGradient>
+          <linearGradient id="ls-laut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15569F"/><stop offset=".35" stop-color="#0B3573"/><stop offset="1" stop-color="#050F28"/></linearGradient>
+          <radialGradient id="ls-matahari" cx="250" cy="358" r="170" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFE9B8" stop-opacity=".95"/><stop offset=".25" stop-color="#FFB74D" stop-opacity=".5"/><stop offset="1" stop-color="#FF9A3C" stop-opacity="0"/></radialGradient>
+          <linearGradient id="ls-emas" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B8860B" stop-opacity="0"/><stop offset=".45" stop-color="#E8B83A"/><stop offset="1" stop-color="#FFE08A"/></linearGradient>
+        </defs>
+        <g transform="translate(0 -60)"><rect width="400" height="700" fill="url(#ls-langit)"/>
+        <g fill="#fff" opacity=".75"><circle cx="40" cy="60" r="1.1"/><circle cx="92" cy="118" r="1"/><circle cx="150" cy="44" r="1.2"/><circle cx="210" cy="96" r=".9"/><circle cx="268" cy="38" r="1.1"/><circle cx="330" cy="104" r="1"/><circle cx="372" cy="58" r="1.2"/><circle cx="18" cy="168" r=".9"/><circle cx="118" cy="190" r=".8"/><circle cx="300" cy="170" r=".9"/><circle cx="386" cy="200" r=".8"/></g>
+        <circle cx="250" cy="358" r="170" fill="url(#ls-matahari)"/>
+        <circle cx="250" cy="353" r="21" fill="#FFF1CF"/>
+        <g fill="#FFB46B" opacity=".38"><ellipse cx="120" cy="322" rx="92" ry="3"/><ellipse cx="335" cy="304" rx="70" ry="2.4"/><ellipse cx="190" cy="336" rx="112" ry="2"/></g>
+        <path d="M0 362V338Q36 316 78 334Q118 306 168 340Q198 326 232 346L252 362Z" fill="#183E78" opacity=".92"/>
+        <path d="M288 362Q318 336 352 346Q380 330 400 344V362Z" fill="#12315F" opacity=".95"/>
+        <rect y="360" width="400" height="440" fill="url(#ls-laut)"/>
+        <g fill="#FFD08A"><ellipse cx="250" cy="367" rx="26" ry="2" opacity=".6"/><ellipse cx="250" cy="376" rx="38" ry="2.2" opacity=".5"/><ellipse cx="250" cy="387" rx="50" ry="2.4" opacity=".4"/><ellipse cx="250" cy="400" rx="62" ry="2.6" opacity=".3"/><ellipse cx="250" cy="416" rx="74" ry="2.8" opacity=".2"/><ellipse cx="250" cy="436" rx="86" ry="3" opacity=".12"/></g>
+        <g transform="translate(56 343)"><path d="M0 22H80L71 34H10Z" fill="#ECF1F9"/><path d="M4 29H76" stroke="#1D5FD0" stroke-width="2.2"/><rect x="12" y="12" width="50" height="10" rx="1.6" fill="#F6F8FC"/><rect x="22" y="4" width="30" height="8" rx="1.6" fill="#DCE5F3"/><rect x="31" y="-4" width="11" height="8" rx="1.2" fill="#E5B93C"/><g fill="#123D7A"><rect x="16" y="15" width="4" height="3"/><rect x="24" y="15" width="4" height="3"/><rect x="32" y="15" width="4" height="3"/><rect x="40" y="15" width="4" height="3"/><rect x="48" y="15" width="4" height="3"/><rect x="27" y="6.5" width="4" height="2.4"/><rect x="35" y="6.5" width="4" height="2.4"/><rect x="43" y="6.5" width="4" height="2.4"/></g></g>
+        <ellipse cx="96" cy="381" rx="52" ry="2" fill="#FFD08A" opacity=".16"/>
+        <path d="M-20 650C100 596 250 664 420 566V700H-20Z" fill="#061A3D" opacity=".55"/>
+        <path d="M-20 650C100 596 250 664 420 566" fill="none" stroke="url(#ls-emas)" stroke-width="5" stroke-linecap="round"/>
+        <path d="M-20 668C110 618 260 680 420 592" fill="none" stroke="url(#ls-emas)" stroke-width="2" opacity=".6" stroke-linecap="round"/></g>
+      </svg>
+    </div>
+
+    <div class="masuk-merek">
+      <div class="logo-besar"><svg class="logo-svg" aria-hidden="true"><use href="#logo-wiq"/></svg></div>
+      <h1 class="teks-merek">WEALTH<span class="iq">IQ</span></h1>
+      <p class="sub">Personal Finance Manager</p>
+      <p class="slogan">Catat <i>•</i> Kelola <i>•</i> Investasi <i>•</i> Raih Tujuan</p>
+    </div>
+
     <div class="masuk-kartu">
-      <div class="logo-kotak"><svg class="i l" aria-hidden="true"><use href="#i-bank"/></svg></div>
-      <h1>WEALTHIQ</h1>
-      <p class="sub">Personal Wealth Management System</p>
+      <h2>Selamat datang</h2>
+      <p class="sub2">Masuk untuk melihat kekayaan bersih dan portofolio Anda.</p>
       <div id="g-wadah">
         <div id="g-tombol"></div>
         <div class="pemisah">atau</div>
@@ -46,8 +79,8 @@
   <div id="shell" class="shell" hidden>
     <aside class="sisi" id="sisi" aria-label="Navigasi utama">
       <a class="merek" href="#/dashboard">
-        <span class="logo-kotak"><svg class="i" aria-hidden="true"><use href="#i-bank"/></svg></span>
-        <div><b>WEALTHIQ</b><small>Personal Wealth</small></div>
+        <span class="logo-mini"><svg class="logo-svg" aria-hidden="true"><use href="#logo-wiq"/></svg></span>
+        <div><b class="teks-merek">WEALTH<span class="iq">IQ</span></b><small>Personal Finance Manager</small></div>
       </a>
       <nav class="nav" id="nav"></nav>
       <div class="sisi-kaki">
@@ -57,36 +90,35 @@
     </aside>
     <div class="badan">
       <header class="atas">
-        <button class="tombol-ikon" id="btn-menu-hp" aria-label="Buka menu" style="display:none"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
-        <span class="merek-hp">WEALTHIQ</span>
+        <button class="tombol-ikon hanya-hp" id="btn-menu-hp" aria-label="Buka menu"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
+        <a class="merek-hp" href="#/dashboard" aria-label="WEALTHIQ"><span class="logo-mini"><svg class="logo-svg" aria-hidden="true"><use href="#logo-wiq"/></svg></span><span class="teks-merek">WEALTH<span class="iq">IQ</span></span></a>
         <button class="cari-pemicu" id="btn-cari" aria-label="Cari (Ctrl+K)"><svg class="i s" aria-hidden="true"><use href="#i-search"/></svg><span>Cari aset, platform, menu…</span><kbd>Ctrl K</kbd></button>
         <div class="spasi"></div>
-        <button class="tombol-ikon" id="btn-samar" aria-label="Sembunyikan nominal" title="Sembunyikan / tampilkan nominal"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button>
+        <button class="tombol-ikon hanya-desktop" id="btn-samar" aria-label="Sembunyikan nominal" title="Sembunyikan / tampilkan nominal"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button>
         <div style="position:relative">
           <button class="tombol-ikon" id="btn-notif" aria-label="Pemberitahuan"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span class="titik" id="titik-notif" hidden></span></button>
         </div>
         <button class="tombol-ikon sembunyi-hp" id="btn-tema" aria-label="Ganti tema"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button>
-        <div style="position:relative">
-          <button class="profil" id="btn-profil" aria-label="Menu akun"><span class="avatar" id="avatar">?</span><div><b id="nama-profil">—</b><small id="peran-profil">—</small></div><svg class="i s sembunyi-hp" aria-hidden="true"><use href="#i-down"/></svg></button>
+        <div class="hanya-desktop" style="position:relative">
+          <button class="profil" id="btn-profil" aria-label="Menu akun"><span class="avatar" id="avatar">?</span><div><b id="nama-profil">—</b><small id="peran-profil">—</small></div><svg class="i s" aria-hidden="true"><use href="#i-down"/></svg></button>
         </div>
       </header>
       <main id="isi" tabindex="-1"></main>
     </div>
     <nav class="bawah" id="bawah" aria-label="Navigasi bawah"></nav>
-    <button class="fab" id="fab" aria-label="Tambah transaksi"><svg class="i l" aria-hidden="true"><use href="#i-plus"/></svg></button>
   </div>
 
   <div id="toast-wadah" aria-live="polite"></div>
 
-  <script src="./js/config.js?v=1.0.0"></script>
-  <script src="./js/ikon.js?v=1.0.0"></script>
-  <script src="./js/inti.js?v=1.0.0"></script>
-  <script src="./js/grafik.js?v=1.0.0"></script>
-  <script src="./js/router.js?v=1.0.0"></script>
-  <script src="./js/ekspor.js?v=1.0.0" defer></script>
-  <script src="./js/hal-utama.js?v=1.0.0" defer></script>
-  <script src="./js/hal-aktivitas.js?v=1.0.0" defer></script>
-  <script src="./js/hal-pengaturan.js?v=1.0.0" defer></script>
-  <script src="./js/app.js?v=1.0.0" defer></script>
+  <script src="./js/config.js?v=1.1.0"></script>
+  <script src="./js/ikon.js?v=1.1.0"></script>
+  <script src="./js/inti.js?v=1.1.0"></script>
+  <script src="./js/grafik.js?v=1.1.0"></script>
+  <script src="./js/router.js?v=1.1.0"></script>
+  <script src="./js/ekspor.js?v=1.1.0" defer></script>
+  <script src="./js/hal-utama.js?v=1.1.0" defer></script>
+  <script src="./js/hal-aktivitas.js?v=1.1.0" defer></script>
+  <script src="./js/hal-pengaturan.js?v=1.1.0" defer></script>
+  <script src="./js/app.js?v=1.1.0" defer></script>
 </body>
 </html>

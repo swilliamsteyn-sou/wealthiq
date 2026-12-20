@@ -4,7 +4,7 @@
  * dan sesi. Pola: gas-scale-turbo2 §4.
  * ===================================================================== */
 var CFG = window.CONFIG || {};
-var APP_VERSI = '1.0.0';
+var APP_VERSI = '1.1.0';
 
 /* ---------- pembantu ---------- */
 function $(s, r) { return (r || document).querySelector(s); }
@@ -19,6 +19,34 @@ function keTgl(s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); r
 function inisial(s) { return String(s || '?').split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map(function (x) { return x[0]; }).join('').toUpperCase() || '?'; }
 function simpanLokal(k, v) { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) { } }
 function bacaLokal(k, def) { try { var v = localStorage.getItem(k); return v === null ? def : v; } catch (e) { return def; } }
+
+/* ---------- Layar: pembantu tampilan HP ---------- */
+var Layar = {
+  hp: function () { return window.matchMedia('(max-width: 767px)').matches; },
+  /* Kecilkan huruf angka .fit sampai muat (tidak pernah memanjang keluar kartu) */
+  fit: function (root) {
+    $$('.fit', root).forEach(function (e) {
+      e.style.fontSize = ''; var fs = parseFloat(getComputedStyle(e).fontSize) || 16;
+      while (e.scrollWidth > e.clientWidth + 0.5 && fs > 11) { fs -= 0.5; e.style.fontSize = fs + 'px'; }
+    });
+  },
+  /* Tabel biasa → kartu bertumpuk di HP (label diambil dari judul kolom) */
+  tabel: function (root) {
+    $$('.tbl-wadah:not(.jadi-kartu):not(.tbl-tumpuk)', root).forEach(function (w) {
+      var t = w.querySelector('table.tbl'); if (!t) return;
+      var th = $$('thead th', t).map(function (x) { return x.textContent.replace(/[↑↓↕]/g, '').trim(); });
+      $$('tbody tr', t).forEach(function (tr) { $$('td', tr).forEach(function (td, i) { td.setAttribute('data-label', th[i] || ''); }); });
+      w.classList.add('tbl-tumpuk');
+    });
+  },
+  siapkan: function (root) { if (!Layar.hp()) return; try { Layar.tabel(root); Layar.fit(root); } catch (e) { console.error(e); } },
+  /* Jaring pengaman: layar tidak boleh tergeser ke samping */
+  kunciLebar: function () {
+    var tahan = function () { if (Layar.hp() && (window.scrollX || document.documentElement.scrollLeft)) window.scrollTo(0, window.scrollY); };
+    window.addEventListener('scroll', tahan, { passive: true });
+    window.addEventListener('orientationchange', function () { setTimeout(tahan, 200); });
+  }
+};
 
 /* ---------- format ---------- */
 var _nf = {}; function nf(d) { var k = d == null ? 'x' : d; if (!_nf[k]) _nf[k] = new Intl.NumberFormat('id-ID', d == null ? { maximumFractionDigits: 8 } : { minimumFractionDigits: d, maximumFractionDigits: d }); return _nf[k]; }
@@ -81,7 +109,7 @@ function toast(pesan, jenis, ms) {
   var tutup = function () { if (t.parentNode) t.remove(); };
   t.querySelector('button').onclick = tutup;
   w.appendChild(t); while (w.children.length > 4) w.firstChild.remove();
-  setTimeout(tutup, ms || (jenis === 'galat' ? 6500 : 3200));
+  setTimeout(tutup, ms || (jenis === 'galat' ? 6500 : 3200)); if (t.parentNode) t.addEventListener('click', function (e) { if (!e.target.closest('button')) tutup(); });
 }
 function toastGalat(er) { toast((er && er.message) || 'Terjadi kesalahan.', 'galat'); }
 
@@ -98,6 +126,7 @@ var Lapis = {
     var L = { el: box, tirai: tirai, tutup: function (nilai) {
       if (L.ditutup) return; L.ditutup = true; tirai.remove(); box.remove();
       Lapis.tumpuk = Lapis.tumpuk.filter(function (x) { return x !== L; });
+      if (!Lapis.tumpuk.length) document.body.classList.remove('kunci');
       if (fokusLama && fokusLama.focus) try { fokusLama.focus(); } catch (e) { }
       if (o.saatTutup) o.saatTutup(nilai);
       if (!Lapis.atas() && Router._tunda) { Router._tunda = false; Router.segarkanDiam(); }
@@ -105,8 +134,8 @@ var Lapis = {
     tirai.onclick = function () { if (!o.tetap) L.tutup(); };
     box.addEventListener('click', function (e) { if (e.target.closest('[data-tutup]')) L.tutup(); });
     document.body.appendChild(tirai); document.body.appendChild(box);
-    Lapis.tumpuk.push(L);
-    setTimeout(function () { var f = box.querySelector('[autofocus]') || box.querySelector('.laci-isi input:not([type=hidden]):not([type=checkbox]), .laci-isi select, .laci-isi textarea'); if (f && !o.tanpaFokus) f.focus(); }, 30);
+    Lapis.tumpuk.push(L); document.body.classList.add('kunci');
+    setTimeout(function () { var f = box.querySelector('[autofocus]') || box.querySelector('.laci-isi input:not([type=hidden]):not([type=checkbox]), .laci-isi select, .laci-isi textarea'); if (f && !o.tanpaFokus && !Layar.hp()) f.focus(); }, 30);
     return L;
   },
   atas: function () { return this.tumpuk[this.tumpuk.length - 1]; }

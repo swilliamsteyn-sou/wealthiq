@@ -18,9 +18,13 @@ var Shell = {
       h += '<a href="#/' + m.id + '" data-menu="' + m.id + '" title="' + esc(m.label) + '">' + ik(m.ikon) + '<span>' + esc(m.label) + '</span>' + bdg + '</a>';
     });
     $('#nav').innerHTML = h;
-    var hp = [['dashboard', 'grid', 'Dashboard'], ['portofolio', 'pie', 'Portofolio'], ['transaksi', 'receipt', 'Transaksi'], ['laporan', 'file', 'Laporan']];
-    $('#bawah').innerHTML = hp.map(function (x) { return '<a href="#/' + x[0] + '" data-menu="' + x[0] + '">' + ik(x[1]) + x[2] + '</a>'; }).join('') + '<button id="btn-lainnya">' + ik('dots') + 'Lainnya</button>';
-    $('#btn-lainnya').onclick = function () { Shell.sisiHp(true); };
+    $('#bawah').innerHTML = '<a href="#/dashboard" data-menu="dashboard">' + ik('home') + '<span>Beranda</span></a>' +
+      '<a href="#/portofolio" data-menu="portofolio">' + ik('pie') + '<span>Portofolio</span></a>' +
+      '<button class="tambah" id="btn-tambah" aria-label="Tambah transaksi">' + ik('plus', 'l') + '</button>' +
+      '<a href="#/transaksi" data-menu="transaksi">' + ik('receipt') + '<span>Transaksi</span></a>' +
+      '<button class="item" id="btn-lainnya" aria-label="Buka menu">' + ik('grid') + '<span>Menu</span></button>';
+    $('#btn-lainnya').onclick = function () { Lembar.buka(); };
+    $('#btn-tambah').onclick = function () { FormTrx.buka(); };
     var me = Sesi.me || {};
     $('#kartu-klien').innerHTML = '<span class="ik">' + ik('star', 's') + '</span><div><b>' + (me.peran === 'owner' ? 'Akun Owner' : 'Personal User') + '</b><small>' + (me.darurat ? 'Akses darurat' : 'Data pribadi · aman') + '</small></div>';
     this.tandaiMenu(Router.cur);
@@ -31,19 +35,55 @@ var Shell = {
     $('#nama-profil').textContent = me.nama || '—';
     $('#peran-profil').textContent = me.peranLabel || '';
   },
-  tandaiMenu: function (id) { $$('[data-menu]').forEach(function (a) { a.classList.toggle('aktif', a.dataset.menu === id); }); Shell.sisiHp(false); },
-  sisiHp: function (buka) {
-    var s = $('#sisi'); if (!s) return;
-    s.classList.toggle('buka', !!buka);
-    var t = $('#tirai-sisi');
-    if (buka && !t) { t = document.createElement('div'); t.className = 'tirai'; t.id = 'tirai-sisi'; t.style.zIndex = 29; t.onclick = function () { Shell.sisiHp(false); }; document.body.appendChild(t); }
-    if (!buka && t) t.remove();
-  },
+  tandaiMenu: function (id) { $$('[data-menu]').forEach(function (a) { a.classList.toggle('aktif', a.dataset.menu === id); }); Lembar.tutup(); },
   keluar: function (pesan) {
-    $('#shell').hidden = true; $('#isi').innerHTML = ''; Router.cur = null;
+    Lembar.tutup(); $('#shell').hidden = true; $('#isi').innerHTML = ''; Router.cur = null;
     Masuk.tampil(pesan, 'info');
   }
 };
+
+/* ---------- Menu lembar bawah (HP): semua menu, tema, nominal, keluar ---------- */
+var Lembar = {
+  el: null, tirai: null,
+  buka: function () {
+    if (this.el) return;
+    var b = Sesi.boot || {}, menu = b.menu || [], badge = b.badge || {}, me = Sesi.me || {};
+    var samar = document.body.classList.contains('samar'), gelap = document.documentElement.dataset.tema !== 'light';
+    var tirai = document.createElement('div'); tirai.className = 'lembar-tirai'; tirai.onclick = function () { Lembar.tutup(); };
+    var el = document.createElement('div'); el.className = 'lembar'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Menu');
+    el.innerHTML = '<div class="lembar-gagang"></div>' +
+      '<div class="lembar-profil"><span class="avatar">' + esc(inisial(me.nama || me.email)) + '</span><div><b>' + esc(me.nama || '—') + '</b><small>' + esc(me.peranLabel || '') + '</small></div><button class="tombol-ikon" data-l="tutup" aria-label="Tutup">' + ik('x') + '</button></div>' +
+      '<div class="lembar-grid">' + menu.map(function (m) {
+        var bdg = m.id === 'watchlist' && badge.target ? '<span class="bdg emas">' + badge.target + '</span>' : m.id === 'laporan' && badge.jatuhTempo ? '<span class="bdg oranye">' + badge.jatuhTempo + '</span>' : '';
+        return '<a href="#/' + m.id + '" class="' + (Router.cur === m.id ? 'aktif' : '') + '">' + ik(m.ikon) + '<span>' + esc(m.label) + '</span>' + bdg + '</a>';
+      }).join('') + '</div>' +
+      '<div class="lembar-aksi"><button class="btn" data-l="tema">' + ik(gelap ? 'sun' : 'moon', 's') + (gelap ? 'Mode terang' : 'Mode gelap') + '</button>' +
+      '<button class="btn" data-l="samar">' + ik(samar ? 'eye' : 'eye-off', 's') + (samar ? 'Tampilkan nominal' : 'Sembunyikan nominal') + '</button>' +
+      '<button class="btn" data-l="segar">' + ik('refresh', 's') + 'Muat ulang data</button>' +
+      '<button class="btn" data-l="pasang">' + ik('install', 's') + 'Pasang aplikasi</button></div>' +
+      '<button class="btn bahaya-garis" data-l="keluar">' + ik('logout', 's') + 'Keluar</button>';
+    el.addEventListener('click', function (e) {
+      var l = e.target.closest('[data-l]'), a = e.target.closest('a[href]');
+      if (a) { Lembar.tutup(); return; }
+      if (!l) return;
+      var k = l.dataset.l; Lembar.tutup();
+      if (k === 'tema') Tema.ganti();
+      if (k === 'samar') aturSamar(!document.body.classList.contains('samar'));
+      if (k === 'segar') { Data.hapusSemua(); Router.muatUlang(); toast('Data dimuat ulang dari server.', 'info'); }
+      if (k === 'pasang') pasangAplikasi();
+      if (k === 'keluar') keluarAkun();
+    });
+    document.body.appendChild(tirai); document.body.appendChild(el); document.body.classList.add('kunci');
+    this.el = el; this.tirai = tirai;
+  },
+  tutup: function () {
+    if (!this.el) return;
+    this.el.remove(); this.tirai.remove(); this.el = this.tirai = null;
+    if (!Lapis.atas()) document.body.classList.remove('kunci');
+  }
+};
+function keluarAkun() { try { if (window.google && google.accounts) google.accounts.id.disableAutoSelect(); } catch (x) { } Sesi.hapus(); simpanLokal('wiq_uid', ''); Shell.keluar('Anda sudah keluar.'); }
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') Lembar.tutup(); });
 
 /* ---------- Layar masuk ---------- */
 var Masuk = {
@@ -149,7 +189,7 @@ function menuProfil() {
     var b = e.target.closest('[data-m]'); m.remove(); if (!b) return;
     if (b.dataset.m === 'tema') Tema.ganti();
     if (b.dataset.m === 'segar') { Data.hapusSemua(); Router.muatUlang(); toast('Data dimuat ulang dari server.', 'info'); }
-    if (b.dataset.m === 'keluar') { try { if (window.google && google.accounts) google.accounts.id.disableAutoSelect(); } catch (x) { } Sesi.hapus(); simpanLokal('wiq_uid', ''); Shell.keluar('Anda sudah keluar.'); }
+    if (b.dataset.m === 'keluar') keluarAkun();
   });
   setTimeout(function () { document.addEventListener('click', function tutup(e) { if (!m.contains(e.target) && !e.target.closest('#btn-profil')) { m.remove(); document.removeEventListener('click', tutup); } }); }, 0);
 }
@@ -161,13 +201,13 @@ var Tema = {
     simpanLokal('wiq_tema', t);
     var nyata = t === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : t;
     document.documentElement.setAttribute('data-tema', nyata);
-    $('meta[name=theme-color]').setAttribute('content', nyata === 'light' ? '#FFFFFF' : '#0B1A2E');
+    $('meta[name=theme-color]').setAttribute('content', Layar.hp() ? '#0B2A5B' : nyata === 'light' ? '#FFFFFF' : '#0B1A2E');
     var b = $('#btn-tema'); if (b) b.innerHTML = ik(nyata === 'light' ? 'sun' : 'moon');
     if (Router.cur) Router.segarkanDiam();
   },
   ganti: function () { this.terapkan(document.documentElement.dataset.tema === 'light' ? 'dark' : 'light'); }
 };
-function aturSamar(on) { document.body.classList.toggle('samar', on); simpanLokal('wiq_samar', on ? '1' : '0'); $('#btn-samar').innerHTML = ik(on ? 'eye-off' : 'eye'); }
+function aturSamar(on) { document.body.classList.toggle('samar', on); simpanLokal('wiq_samar', on ? '1' : '0'); var ic = ik(on ? 'eye-off' : 'eye'); $$('#btn-samar, .js-mata').forEach(function (b) { b.innerHTML = ic; }); }
 
 /* ---------- Pencarian Ctrl+K ---------- */
 function bukaPalet() {
@@ -248,7 +288,8 @@ function pasangAplikasi() {
   $('#btn-profil').onclick = menuProfil;
   $('#btn-tema').onclick = function () { Tema.ganti(); };
   $('#btn-samar').onclick = function () { aturSamar(!document.body.classList.contains('samar')); };
-  $('#fab').onclick = function () { FormTrx.buka(); };
+  $('#btn-menu-hp').onclick = function () { Lembar.buka(); };
+  Layar.kunciLebar();
   $('#btn-pasang').onclick = pasangAplikasi;
   $('#btn-darurat-buka').onclick = function () { Masuk.bukaDarurat(); };
   $('#form-darurat').addEventListener('submit', function (e) { e.preventDefault(); var f = nilaiForm(e.target); Masuk.selesai(T('auth.darurat', { username: f.username, password: $('#dp').value }, Masuk.opsi())); });
