@@ -111,6 +111,7 @@ var G = (function () {
     var W = Math.max(260, wadah.clientWidth || 600), H = o.tinggi || 240, kiri = 56, kanan = 8, atas = 10, bawah = 28;
     var vals = []; seri.forEach(function (s) { vals = vals.concat(s.data); }); vals.push(0);
     var sy = skalaY(Math.min.apply(null, vals), Math.max.apply(null, vals), 4);
+    if (Math.min.apply(null, vals) >= 0) { sy.min = 0; sy.ticks = sy.ticks.filter(function (t) { return t >= 0; }); }   // semua positif: sumbu mulai dari 0
     var Y = function (v) { return atas + (1 - (v - sy.min) / (sy.max - sy.min)) * (H - atas - bawah); };
     var lebarGrup = (W - kiri - kanan) / label.length, lb = Math.max(3, Math.min(28, lebarGrup * .7 / seri.length));
     var svg = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><g class="kisi">';

@@ -233,3 +233,12 @@ textarea.inp { min-height: 96px; }
 
 .masuk-merek .sub, .masuk-merek .slogan { text-shadow: 0 2px 12px rgba(5, 15, 40, .85), 0 0 2px rgba(5, 15, 40, .6); }
 .filter-trx select.inp, .filter-bar select.inp { font-size: 15px; padding-left: 10px; padding-right: 28px; text-overflow: ellipsis; }
+
+/* ---------- Analisa Saham (HP) ---------- */
+.filter-saham { grid-template-columns: minmax(0, 1fr); } .emiten-grid { grid-template-columns: minmax(0, 1fr); } .emiten { padding: 13px 14px; min-height: 60px; } .ket-indeks { padding: 0 14px 14px; }
+.saham-harga { margin-left: 0; justify-content: start; } .cek b { max-width: 128px; font-size: 13px; } .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.skenario { grid-template-columns: minmax(0, 1fr); } .cincin { width: 96px; } .kembali { min-height: 32px; }
+.tbl-tumpuk td .logo-plt { flex: none; }
+.g2, .g3, .g84 { grid-template-columns: minmax(0, 1fr); }
+.kartu.rapat .tbl-tumpuk tr { padding-left: 16px; padding-right: 16px; }
+.saham-kepala .aksi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 46px; gap: 8px; } .saham-kepala .aksi .btn { width: 100%; padding: 0 8px; } .saham-kepala .aksi .bdg { justify-content: center; height: 46px; }

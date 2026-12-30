@@ -403,3 +403,33 @@ details.faq p, details.faq ul { color: var(--teks-2); margin: 10px 0 0; }
   .judul-cetak { display: block !important; }
 }
 .judul-cetak { display: none; }
+
+/* ---------- Logo platform ---------- */
+.logo-plt { flex: none; width: 22px; height: 22px; border-radius: 7px; display: inline-grid; place-items: center; overflow: hidden; color: #fff; font-weight: 700; font-size: 9.5px; line-height: 1; letter-spacing: .01em; background: linear-gradient(145deg, color-mix(in srgb, var(--w) 78%, #0A1424), color-mix(in srgb, var(--w) 46%, #0A1424)); }
+.logo-plt.besar { width: 40px; height: 40px; border-radius: 12px; font-size: 14px; } .logo-plt.jumbo { width: 64px; height: 64px; border-radius: 18px; font-size: 22px; }
+.logo-plt.gbr { background: #fff; box-shadow: inset 0 0 0 1px var(--garis); } .logo-plt img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.plt-sel { display: inline-flex; align-items: center; gap: 8px; min-width: 0; } .nm small.plt-sel { display: flex; margin-top: 3px; } .grup-judul .logo-plt { width: 28px; height: 28px; font-size: 11px; border-radius: 9px; }
+.atur-logo { display: flex; gap: 16px; align-items: center; } .atur-logo-aksi { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; } .atur-logo label.btn { cursor: pointer; }
+.sr { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; } label.btn:focus-within { outline: 2px solid var(--hijau); outline-offset: 2px; }
+
+/* ---------- Analisa Saham ---------- */
+.taut-saham { color: inherit; text-decoration: none; } .taut-saham:hover { color: var(--biru); text-decoration: underline; text-underline-offset: 3px; }
+.ket-indeks { margin: 0; padding: 0 18px 14px; color: var(--teks-2); font-size: 13px; max-width: 80ch; }
+.emiten-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1px; background: var(--garis); border-top: 1px solid var(--garis); }
+.emiten { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 18px; background: var(--kartu); color: var(--teks); text-decoration: none; }
+.emiten:hover, .emiten:focus-visible { background: var(--kartu-2); } .emiten-kode { font-weight: 700; } .emiten-nama { min-width: 0; }
+.emiten-nama b { display: block; font-weight: 500; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .emiten-nama small { color: var(--teks-2); font-size: 12px; }
+.lagi { padding: 16px; text-align: center; border-top: 1px solid var(--garis); } .bukan-saran { color: var(--teks-2); font-size: 12.5px; line-height: 1.6; max-width: 90ch; margin: 16px 0 0; }
+.kembali { display: inline-flex; gap: 6px; align-items: center; color: var(--teks-2); text-decoration: none; font-size: 13.5px; margin-bottom: 10px; } .kembali:hover { color: var(--teks); }
+.saham-kepala h1 { display: flex; align-items: center; gap: 10px; } .saham-harga { margin-left: auto; display: grid; grid-template-columns: auto auto; gap: 2px 10px; align-items: center; } .saham-harga b { font-size: 26px; font-variant-numeric: tabular-nums; } .saham-harga small { grid-column: 1 / -1; color: var(--teks-2); font-size: 12px; }
+.skor h2, .g2 > .kartu > h2 { margin: 0 0 12px; font-size: 17px; } .skor-atas { display: flex; gap: 16px; align-items: center; margin-bottom: 18px; } .skor-atas p { margin: 8px 0 0; font-size: 13px; color: var(--teks-2); } .cincin { width: 112px; flex: none; }
+.skor-baris { display: grid; grid-template-columns: 96px minmax(0, 1fr) 30px; gap: 10px; align-items: center; font-size: 13px; padding: 5px 0; } .skor-baris b { text-align: right; font-variant-numeric: tabular-nums; } .skor-baris .batang-bobot { margin: 0; }
+.poin { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 13.5px; } .poin li { display: flex; justify-content: space-between; gap: 14px; color: var(--teks-2); } .poin b { color: var(--teks); font-weight: 500; }
+.cek-grid { columns: 2; column-gap: 32px; } .cek-grup { break-inside: avoid; margin-bottom: 18px; } .cek-grup h3, .sub-j { font-size: 14px; margin: 0 0 4px; } .sub-j { margin-top: 20px; }
+.cek { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--garis); font-size: 13.5px; } .cek i { width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; } .cek small { display: block; color: var(--teks-2); font-size: 12px; } .cek b { text-align: right; font-weight: 600; max-width: 170px; }
+.cek.lulus i { background: var(--hijau-bg); color: var(--hijau-teks); } .cek.waspada i { background: var(--emas-bg); color: var(--emas); } .cek.belum i { background: var(--merah-bg); color: var(--merah); } .cek.na i { background: var(--kartu-2); color: var(--teks-2); } .cek.na b { color: var(--teks-2); font-weight: 400; }
+.stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 16px; } .stat-grid small { display: block; color: var(--teks-2); font-size: 12px; } .stat-grid b { font-size: 15px; font-variant-numeric: tabular-nums; }
+.kecil-ket { font-size: 12.5px; margin: 6px 0 8px; } .baris-div { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--garis); font-size: 13.5px; }
+.skenario { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.4fr); gap: 16px; align-items: end; } .sk-hasil { display: grid; gap: 2px; padding: 12px 16px; border-radius: 12px; background: var(--kartu-2); } .sk-hasil b { font-size: 22px; } .sk-hasil small, .sk-hasil span { font-size: 12.5px; color: var(--teks-2); } .sk-hasil span span.pos { color: var(--hijau-teks); } .sk-hasil span span.neg { color: var(--merah); }
+a.kb { color: inherit; text-decoration: none; }
+@media (max-width: 1023px) { .cek-grid { columns: 1; } .skenario { grid-template-columns: repeat(3, minmax(0, 1fr)); } .sk-hasil { grid-column: 1 / -1; } }

@@ -148,6 +148,7 @@ var Aplikasi = {
       ['dashboard', 'portofolio', 'transaksi', 'pasar', 'analisis'].forEach(function (id) { var d = Halaman[id]; if (d && d.muat) daftar = daftar.concat(d.muat({})); });
       daftar.push(['notif.inapp', {}]);
       Data.prefetch(daftar);
+      Q('master.data', {}).then(segarkanLogo).catch(function () { });
     }, 600);
     Polling.mulai();
     setTimeout(Polling.cek, 1500);
@@ -212,7 +213,7 @@ function aturSamar(on) { document.body.classList.toggle('samar', on); simpanLoka
 /* ---------- Pencarian Ctrl+K ---------- */
 function bukaPalet() {
   if ($('.palet')) return;
-  var L = Lapis.buka({ kepala: false, kelas: 'palet', tanpaFokus: true, isi: '<div class="cari-inp">' + ik('search') + '<input class="inp" id="palet-q" placeholder="Cari menu, instrumen, platform, atau aksi…" autocomplete="off"></div><div class="palet-hasil" id="palet-hasil"></div>' });
+  var L = Lapis.buka({ kepala: false, kelas: 'palet', tanpaFokus: true, isi: '<div class="cari-inp">' + ik('search') + '<input class="inp" id="palet-q" placeholder="Cari kode saham, menu, instrumen, atau aksi…" autocomplete="off"></div><div class="palet-hasil" id="palet-hasil"></div>' });
   L.el.querySelector('.laci-isi').style.padding = '0';
   var inp = $('#palet-q'), hasil = $('#palet-hasil'), pilih = 0, item = [];
   var m = Data.ada('master.data', {}) || {};
@@ -227,6 +228,7 @@ function bukaPalet() {
   var gambar = function () {
     var q = inp.value.trim().toLowerCase();
     item = semua.filter(function (x) { return !q || (x.label + ' ' + (x.sub || '')).toLowerCase().indexOf(q) > -1; }).slice(0, 40);
+    if (q.length >= 2) EMITEN.cari(q, 12).forEach(function (x) { item.push({ grup: 'Analisa saham BEI', label: x.kode + ' · ' + x.nama, sub: x.sektor, ikon: 'analisa', jalan: function () { Router.ke('saham', { kode: x.kode }); } }); });
     pilih = Math.min(pilih, Math.max(0, item.length - 1));
     var g = '', h = '';
     item.forEach(function (x, i) { if (x.grup !== g) { g = x.grup; h += '<div class="palet-grup">' + esc(g) + '</div>'; } h += '<div class="palet-item' + (i === pilih ? ' aktif' : '') + '" data-i="' + i + '">' + ik(x.ikon, 's') + '<span>' + esc(x.label) + '</span>' + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</div>'; });

@@ -18,7 +18,7 @@ var FormMaster = {
       var isi, judul;
       if (jenis === 'platform') {
         judul = data.id ? 'Ubah platform' : 'Platform baru';
-        isi = '<div class="grid-form"><div class="field penuh"><label class="lbl">Nama platform</label><input class="inp" name="nama" value="' + esc(data.nama || '') + '" placeholder="mis. Bibit, Bank BCA, Indodax" autofocus></div>' +
+        isi = '<div class="grid-form"><div class="field penuh atur-logo"><span id="fm-logo"></span><div><div class="atur-logo-aksi"><label class="btn kecil">' + ik('upload', 's') + ' Unggah logo<input type="file" accept="image/*" id="fm-berkas" class="sr"></label><button type="button" class="btn kecil hantu" id="fm-hapus-logo">Hapus logo</button></div><div class="bantu">PNG, JPG, atau SVG. Otomatis diperkecil. Tanpa logo, dipakai inisial berwarna.</div></div></div><div class="field penuh"><label class="lbl">Nama platform</label><input class="inp" name="nama" value="' + esc(data.nama || '') + '" placeholder="mis. Bibit, Bank BCA, Indodax" autofocus></div>' +
           '<div class="field"><label class="lbl">Jenis</label><select class="inp" name="jenis">' + m.jenisPlatform.map(function (j) { return '<option' + (data.jenis === j ? ' selected' : '') + '>' + j + '</option>'; }).join('') + '</select></div>' +
           '<div class="field"><label class="lbl">Warna penanda</label><input class="inp" type="color" name="warna" value="' + esc(data.warna || '#10B981') + '" style="padding:4px"></div>' +
           '<div class="field penuh"><label class="lbl">Catatan</label><input class="inp" name="catatan" value="' + esc(data.catatan || '') + '"></div></div>';
@@ -36,7 +36,26 @@ var FormMaster = {
       }
       var L = Lapis.buka({ judul: judul, isi: isi, kaki: '<button class="btn hantu" data-tutup>Batal</button><button class="btn utama" data-simpan>Simpan</button>' });
       var el = L.el;
+      var logoBaru;                                        // undefined = tidak diubah
+      if (jenis === 'platform') {
+        var lihat = function () {
+          var g = logoBaru === undefined ? data.logo : logoBaru, nm = el.querySelector('[name=nama]').value || 'Baru';
+          el.querySelector('#fm-logo').innerHTML = '<span class="logo-plt jumbo' + (g ? ' gbr' : '') + '" style="--w:' + esc(el.querySelector('[name=warna]').value) + '">' + (g ? '<img src="' + esc(g) + '" alt="Logo">' : esc(monogram(nm))) + '</span>';
+          el.querySelector('#fm-hapus-logo').hidden = !g;
+        };
+        lihat(); el.addEventListener('input', lihat);
+        el.querySelector('#fm-berkas').onchange = function () { var inp = this; if (!inp.files[0]) return; kecilkanLogo(inp.files[0]).then(function (g) { logoBaru = g; inp.value = ''; lihat(); }).catch(toastGalat); };
+        el.querySelector('#fm-hapus-logo').onclick = function () { logoBaru = ''; lihat(); };
+      }
       if (jenis === 'instrumen') {
+        /* Kategori Saham ID: ketik kode BEI → nama & kode harga terisi sendiri */
+        var fk = el.querySelector('[name=kode]'), dl = document.createElement('datalist'); dl.id = 'dl-emiten'; el.appendChild(dl); fk.setAttribute('list', 'dl-emiten'); fk.autocomplete = 'off';
+        fk.addEventListener('input', function () {
+          if (el.querySelector('[name=kategori]').value !== 'Saham ID') { dl.innerHTML = ''; return; }
+          var x = EMITEN.ambil(fk.value.trim());
+          dl.innerHTML = x ? '' : EMITEN.cari(fk.value, 15).map(function (e) { return '<option value="' + e.kode + '">' + esc(e.nama) + '</option>'; }).join('');
+          if (x && !data.id) { fk.value = x.kode; el.querySelector('[name=nama]').value = x.nama; el.querySelector('[name=kode_harga]').value = x.kode + '.JK'; }
+        });
         var segarkan = function () {
           var s = el.querySelector('[name=sumber_harga]').value, k = el.querySelector('[name=kategori]').value;
           el.querySelector('#fm-kode').hidden = ['TETAP', 'MANUAL', 'KURS', 'EMAS'].indexOf(s) > -1;
@@ -54,6 +73,7 @@ var FormMaster = {
       }
       el.querySelector('[data-simpan]').onclick = function () {
         var btn = this, v = nilaiForm(el); if (data.id) v.id = data.id;
+        if (logoBaru !== undefined) v.logo = logoBaru;
         sibuk(btn, true);
         T(jenis + '.simpan', v, { sesudah: [['master.data', {}]] }).then(function (r) { L.tutup(); toast((jenis === 'platform' ? 'Platform ' : 'Instrumen ') + v.nama + ' disimpan.'); if (setelah) setelah(r.id); else Router.tampilkan({ diam: true }); })
           .catch(function (er) { sibuk(btn, false); if (!tampilGalatForm(el, er.fields)) toastGalat(er); });
@@ -97,9 +117,9 @@ function tabPlatform(ctx, s, m) {
   ctx.aksi.baru = function () { FormMaster.buka('platform'); };
   ctx.aksi.ubah = function (b) { FormMaster.buka('platform', m.platform.filter(function (x) { return x.id === b.dataset.id; })[0]); };
   ctx.aksi.status = function (b) { simpanCepat('platform.status', { id: b.dataset.id, status: b.dataset.st }, 'Status platform diubah.'); };
-  return '<div class="kartu rapat"><div class="kartu-kepala"><div><h2>Platform & Rekening</h2><p>Broker, bank, aplikasi emas, dan bursa kripto tempat aset Anda disimpan.</p></div><button class="btn utama kecil" data-aksi="baru">' + ik('plus', 's') + ' Platform baru</button></div>' +
+  return '<div class="kartu rapat"><div class="kartu-kepala"><div><h2>Platform & Rekening</h2><p>Broker, bank, aplikasi emas, dan bursa kripto tempat aset Anda disimpan. Tekan ikon pensil untuk mengunggah logonya.</p></div><button class="btn utama kecil" data-aksi="baru">' + ik('plus', 's') + ' Platform baru</button></div>' +
     '<div class="tbl-wadah" style="margin-top:14px"><table class="tbl"><thead><tr><th>Platform</th><th>Jenis</th><th>Status</th><th></th></tr></thead><tbody>' + m.platform.map(function (p) {
-      return '<tr><td class="nm" style="display:flex;gap:10px;align-items:center"><i style="width:12px;height:12px;border-radius:4px;background:' + esc(p.warna) + '"></i><div><b>' + esc(p.nama) + '</b><small>' + esc(p.catatan || '') + '</small></div></td><td>' + esc(p.jenis) + '</td><td>' + (p.status === 'Aktif' ? '<span class="bdg hijau">Aktif</span>' : '<span class="bdg abu">Nonaktif</span>') + '</td><td class="aksi-sel"><button class="btn kecil hantu" data-aksi="ubah" data-id="' + p.id + '">' + ik('edit', 's') + '</button><button class="btn kecil hantu" data-aksi="status" data-id="' + p.id + '" data-st="' + (p.status === 'Aktif' ? 'Nonaktif' : 'Aktif') + '">' + (p.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan') + '</button></td></tr>';
+      return '<tr><td class="nm" style="display:flex;gap:10px;align-items:center">' + logoPlat(p.nama, p.warna, 'besar') + '<div><b>' + esc(p.nama) + '</b><small>' + esc(p.catatan || '') + '</small></div></td><td>' + esc(p.jenis) + '</td><td>' + (p.status === 'Aktif' ? '<span class="bdg hijau">Aktif</span>' : '<span class="bdg abu">Nonaktif</span>') + '</td><td class="aksi-sel"><button class="btn kecil hantu" data-aksi="ubah" data-id="' + p.id + '">' + ik('edit', 's') + '</button><button class="btn kecil hantu" data-aksi="status" data-id="' + p.id + '" data-st="' + (p.status === 'Aktif' ? 'Nonaktif' : 'Aktif') + '">' + (p.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan') + '</button></td></tr>';
     }).join('') + '</tbody></table></div></div>';
 }
 function tabInstrumen(ctx, s, m) {

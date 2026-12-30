@@ -4,7 +4,7 @@
  * dan sesi. Pola: gas-scale-turbo2 §4.
  * ===================================================================== */
 var CFG = window.CONFIG || {};
-var APP_VERSI = '1.1.0';
+var APP_VERSI = '1.2.0';
 
 /* ---------- pembantu ---------- */
 function $(s, r) { return (r || document).querySelector(s); }
@@ -90,6 +90,33 @@ function angkaID(v) {
 }
 function kelasTanda(n) { return n > 0 ? 'pos' : n < 0 ? 'neg' : 'redup'; }
 function pil(pct, d) { var k = pct > 0 ? 'pos' : pct < 0 ? 'neg' : 'net'; return '<span class="pil ' + k + '">' + (pct > 0 ? ik('up', 's') : pct < 0 ? ik('arr-down', 's') : '') + F.pct(Math.abs(pct), false, d) + '</span>'; }
+/* ---------- Logo platform: gambar yang diunggah, atau monogram berwarna ---------- */
+function monogram(nama) { var w = String(nama || '?').replace(/^(PT|Bank)\s+/i, '').split(/[\s@._-]+/).filter(Boolean); return ((w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '?').slice(0, 2))).toUpperCase(); }
+function logoPlat(nama, warna, kelas) {
+  var m = Data.ada('master.data', {}), p = m && m.platform.filter(function (x) { return x.nama === nama; })[0], g = p && p.logo;
+  return '<span class="logo-plt' + (kelas ? ' ' + kelas : '') + (g ? ' gbr' : '') + '" data-lp="' + esc(nama) + '" style="--w:' + esc((p && p.warna) || warna || '#64748B') + '" aria-hidden="true">' + (g && g.indexOf('data:image/') === 0 ? '<img src="' + esc(g) + '" alt="">' : esc(monogram(nama))) + '</span>';
+}
+/* Setelah master.data tiba, monogram yang sudah tergambar diganti logo tanpa menggambar ulang halaman */
+function segarkanLogo() { $$('[data-lp]:not(.gbr)').forEach(function (x) { var t = document.createElement('template'); t.innerHTML = logoPlat(x.dataset.lp, x.style.getPropertyValue('--w'), x.classList.contains('besar') ? 'besar' : ''); if (t.content.firstChild.classList.contains('gbr')) x.replaceWith(t.content.firstChild); }); }
+/* Berkas gambar → persegi 96 px, data URL kecil (≤ 40.000 karakter) */
+function kecilkanLogo(file) {
+  return new Promise(function (ok, gagal) {
+    if (!file || !/^image\//.test(file.type)) return gagal(new Error('Pilih berkas gambar (PNG, JPG, WebP, atau SVG).'));
+    var url = URL.createObjectURL(file), im = new Image();
+    im.onerror = function () { URL.revokeObjectURL(url); gagal(new Error('Gambar tidak bisa dibaca.')); };
+    im.onload = function () {
+      var iw = im.naturalWidth || 96, ih = im.naturalHeight || 96, hasil = '', ukuran = [96, 72, 48];
+      for (var i = 0; i < ukuran.length; i++) {
+        var s = ukuran[i], c = document.createElement('canvas'), k = Math.min(s / iw, s / ih); c.width = c.height = s;
+        var g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, (s - iw * k) / 2, (s - ih * k) / 2, iw * k, ih * k);
+        hasil = c.toDataURL('image/webp', .9); if (hasil.indexOf('data:image/webp') !== 0) hasil = c.toDataURL('image/png');
+        if (hasil.length <= 40000) break;
+      }
+      URL.revokeObjectURL(url); if (hasil.length > 40000) gagal(new Error('Gambar terlalu rumit. Coba logo yang lebih sederhana.')); else ok(hasil);
+    };
+    im.src = url;
+  });
+}
 function n(h) { return '<span class="n">' + h + '</span>'; }
 
 /* ---------- bilah muat ---------- */
@@ -177,7 +204,7 @@ function sibuk(btn, on) { if (!btn) return; btn.classList.toggle('sibuk', !!on);
 /* ---------- klien API (POST text/plain tanpa preflight) ---------- */
 var BACA = {};
 function aksiBaca(daftar) { daftar.split(/\s+/).forEach(function (a) { if (a) BACA[a] = 1; }); }
-aksiBaca('auth.config auth.boot master.data dash.data porto.data pasar.list watch.list trx.list analisis.data riwayat.data lap.data notif.inapp notif.data set.ambil kontak.riwayat migrasi.pindai');
+aksiBaca('auth.config auth.boot master.data dash.data porto.data pasar.list watch.list trx.list analisis.data riwayat.data lap.data notif.inapp notif.data set.ambil saham.analisa saham.saring kontak.riwayat migrasi.pindai');
 function ApiError(code, message, fields) { this.code = code || 'SERVER'; this.message = message || 'Terjadi kesalahan.'; this.fields = fields || null; }
 ApiError.prototype = Object.create(Error.prototype);
 
@@ -249,6 +276,7 @@ var Data = {
     }
     return this._jaringan(a, p, k, false, o.paksa);
   },
+  isi: function (a, p, d) { this.c[this.kunci(a, p)] = { d: d, t: Date.now(), h: hashData(d) }; this.simpanSesi(); },
   ada: function (a, p) { var e = this.c[this.kunci(a, p)]; return e ? e.d : null; },
   _jaringan: function (a, p, k, latar, paksa) {
     var self = this, ep = this.epoch;

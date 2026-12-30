@@ -17,8 +17,8 @@
     /* Terapkan tema sebelum halaman tergambar agar tidak berkedip */
     (function () { try { var t = localStorage.getItem('wiq_tema') || 'dark'; if (t === 'system') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; document.documentElement.setAttribute('data-tema', t); if (localStorage.getItem('wiq_samar') === '1') document.documentElement.classList.add('samar-awal'); } catch (e) { } })();
   </script>
-  <link rel="stylesheet" href="./css/style.css?v=1.1.0">
-  <link rel="stylesheet" href="./css/hp.css?v=1.1.0" media="(max-width: 767px)">
+  <link rel="stylesheet" href="./css/style.css?v=1.2.0">
+  <link rel="stylesheet" href="./css/hp.css?v=1.2.0" media="(max-width: 767px)">
 </head>
 <body>
   <div id="bilah-muat"></div>
@@ -110,15 +110,17 @@
 
   <div id="toast-wadah" aria-live="polite"></div>
 
-  <script src="./js/config.js?v=1.1.0"></script>
-  <script src="./js/ikon.js?v=1.1.0"></script>
-  <script src="./js/inti.js?v=1.1.0"></script>
-  <script src="./js/grafik.js?v=1.1.0"></script>
-  <script src="./js/router.js?v=1.1.0"></script>
-  <script src="./js/ekspor.js?v=1.1.0" defer></script>
-  <script src="./js/hal-utama.js?v=1.1.0" defer></script>
-  <script src="./js/hal-aktivitas.js?v=1.1.0" defer></script>
-  <script src="./js/hal-pengaturan.js?v=1.1.0" defer></script>
-  <script src="./js/app.js?v=1.1.0" defer></script>
+  <script src="./js/config.js?v=1.2.0"></script>
+  <script src="./js/ikon.js?v=1.2.0"></script>
+  <script src="./js/inti.js?v=1.2.0"></script>
+  <script src="./js/grafik.js?v=1.2.0"></script>
+  <script src="./js/router.js?v=1.2.0"></script>
+  <script src="./js/ekspor.js?v=1.2.0" defer></script>
+  <script src="./js/emiten.js?v=1.2.0" defer></script>
+  <script src="./js/hal-utama.js?v=1.2.0" defer></script>
+  <script src="./js/hal-saham.js?v=1.2.0" defer></script>
+  <script src="./js/hal-aktivitas.js?v=1.2.0" defer></script>
+  <script src="./js/hal-pengaturan.js?v=1.2.0" defer></script>
+  <script src="./js/app.js?v=1.2.0" defer></script>
 </body>
 </html>
